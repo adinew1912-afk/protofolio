@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selamat Ulang Tahun!</title>
+    
+    <style>
+        /* --- BAGIAN CSS (Gaya Tampilan) --- */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #fce4ec; /* Pink muda */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden; 
+        }
+
+        /* Pengaturan Transisi Layar */
+        .screen {
+            width: 100%;
+            height: 100vh;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: opacity 0.7s ease-in-out;
+            opacity: 0;
+        }
+
+        .screen.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* 1. Layar Kartu Awal (Sampul) */
+        #initial-card-screen {
+            background-color: #fce4ec;
+        }
+
+        .birthday-card-preview {
+            background-color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 15px;
+            width: 80vw;
+            max-width: 500px;
+            height: 80vh;
+            max-height: 500px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        #card-preview-img {
+            /* Placeholder: Ganti dengan gambar sampul yang sesuai (00:01 - 00:23) */
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .click-area {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform: translate(-50%, 50%);
+            background: #ff7043; /* Oranye/Merah */
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            animation: bounce 1.5s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translate(-50%, 50%) translateY(0);}
+            40% {transform: translate(-50%, 50%) translateY(-15px);}
+            60% {transform: translate(-50%, 50%) translateY(-7px);}
+        }
+
+        /* 2. Layar Kartu Ulang Tahun Utama */
+        #main-birthday-screen {
+            background-color: #f8f8f8;
+            /* Pola kotak samar, seperti di video (00:29) */
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="#f8f8f8"/><path d="M 0 0 L 10 0 L 10 10 L 0 10 Z" fill="none" stroke="#feebee" stroke-width="1"/></svg>'); 
+        }
+
+        .birthday-content {
+            background-color: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            width: 90vw;
+            max-width: 600px;
+            height: 90vh;
+            max-height: 800px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-top: 50px solid #ffab91; /* Border atas */
+            border-radius: 0 0 15px 15px;
+        }
+
+        .main-title {
+            font-size: 4em;
+            color: #ff4081;
+            margin-top: 10px;
+            font-family: 'Comic Sans MS', cursive; 
+        }
+
+        .details {
+            margin-top: 10px;
+            position: absolute;
+            left: 40px;
+            bottom: 30%; /* Posisikan sesuai video */
+        }
+
+        .date {
+            background-color: #ffab91;
+            color: white;
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .sweet-note {
+            color: #6a1b9a;
+            font-weight: bold;
+        }
+
+        .photo-area {
+            margin-top: 20px;
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+        }
+
+        .profile-photo {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #ff4081;
+        }
+
+        .name-tag {
+            background-color: #ff4081;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+        
+        /* Pop-up Pesan */
+        .popup {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+        }
+
+        .popup-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 15px;
+            text-align: left;
+            position: relative;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.5);
+            animation: openpopup 0.5s ease-out;
+        }
+
+        @keyframes openpopup {
+            from {transform: scale(0.8); opacity: 0;}
+            to {transform: scale(1); opacity: 1;}
+        }
+
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .postcard {
+            border: 1px solid #ffab91;
+            padding: 20px;
+            margin-top: 15px;
+            border-radius: 10px;
+            background-color: #fff9c4; /* Warna kartu pos */
+        }
+
+        .message-btn {
+            background-color: #ff4081;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 1.1em;
+            position: absolute; 
+            bottom: 60px;
+            left: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="initial-card-screen" class="screen active">
+        <div class="birthday-card-preview">
+            <img src="575e533c-d7de-4669-be62-abe5c85ab784.jpg" alt="Pratinjau Ulang Tahun" id="card-preview-img">
+            
+            <div class="click-area" id="open-envelope">
+                <span class="envelope-icon">✉️</span>
+                <p>Ketuk untuk Membuka</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-birthday-screen" class="screen">
+        <div class="birthday-content">
+            <h1 class="main-title">🎂Happy Birthday Sayangkuh🎉</h1>
+            
+            <div class="details">
+                <p class="date">09 - 11 - 2008</p>
+                <p class="sweet-note">Semoga suka sayangg! :))) 🤪</p>
+            </div>
+            
+            <div class="photo-area">
+                <img src="cc877778-8adc-4f26-b34e-d6fb2dc09315.jpg" alt="cc877778-8adc-4f26-b34e-d6fb2dc09315" class="profile-photo">
+                <p class="name-tag">❤️</p>
+            </div>
+            
+            <button id="open-message-btn" class="message-btn">💌 UCAPAN</button>
+
+            <div id="message-popup" class="popup">
+                <div class="popup-content">
+                    <span class="close-btn">&times;</span>
+                    <h3>Untuk <span id="display-name">Cantiknya akuhh/span> ❤️</h3>
+                    <div class="postcard">
+                        <div class="postcard-content">
+                            <p>Hallo<span id="display-name-2">sayang</span>!"Untuk pacarku yang selalu berhasil membuat hariku lebih baik, selamat ulang tahun. Melihatmu bahagia adalah salah satu hal terpenting bagiku. Semoga tahun ini membawa banyak pencapaian dan kebahagiaan baru untuk pacarnya mas."!!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- BAGIAN JAVASCRIPT (Logika Interaksi) ---
+        document.addEventListener('DOMContentLoaded', function() {
+            const initialScreen = document.getElementById('initial-card-screen');
+            const mainScreen = document.getElementById('main-birthday-screen');
+            
+            const openEnvelope = document.getElementById('open-envelope');
+            
+            const openMessageBtn = document.getElementById('open-message-btn');
+            const messagePopup = document.getElementById('message-popup');
+            const closeBtn = document.querySelector('.close-btn');
+
+            // Fungsi untuk mengganti layar
+            function switchScreen(from, to) {
+                from.classList.remove('active');
+                setTimeout(() => {
+                    from.style.display = 'none';
+                    to.style.display = 'flex';
+                    setTimeout(() => {
+                        to.classList.add('active');
+                    }, 10); 
+                }, 700); 
+            }
+
+            // 1. Klik Amplop -> Langsung ke Layar Kartu Utama
+            openEnvelope.addEventListener('click', function() {
+                switchScreen(initialScreen, mainScreen);
+            });
+
+            // 2. Buka Pop-up Pesan
+            openMessageBtn.addEventListener('click', function() {
+                messagePopup.style.display = 'block';
+            });
+
+            // 3. Tutup Pop-up Pesan
+            closeBtn.addEventListener('click', function() {
+                messagePopup.style.display = 'none';
+            });
+
+            // Tutup Pop-up saat klik di luar area Pop-up
+            window.addEventListener('click', function(event) {
+                if (event.target == messagePopup) {
+                    messagePopup.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
